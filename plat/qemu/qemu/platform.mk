@@ -165,7 +165,9 @@ BL31_SOURCES		+=	drivers/arm/pl061/pl061_gpio.c		\
 				${PLAT_QEMU_COMMON_PATH}/topology.c
 
 ifeq (${SDEI_SUPPORT}, 1)
-BL31_SOURCES		+=	plat/qemu/common/qemu_sdei.c
+BL31_SOURCES		+=	plat/qemu/common/qemu_sdei.c		\
+				plat/qemu/qemu/qemu_sip_svc.c		\
+				plat/common/sdei_nmi_smc.c
 endif
 
 ifeq (${SPD},spmd)
