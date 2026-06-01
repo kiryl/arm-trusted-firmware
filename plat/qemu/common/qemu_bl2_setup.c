@@ -106,6 +106,46 @@ static void update_dt(void)
 		return;
 	}
 
+#if SDEI_SUPPORT
+	{
+		/*
+		 * Linux's SDEI driver only binds when it finds /firmware/sdei
+		 * (compatible "arm,sdei-1.0"); TF-A links SDEI into BL31 under
+		 * SDEI_SUPPORT but never writes this node, so add it here. The
+		 * cross-CPU NMI service on top needs no DT advertisement -- the
+		 * kernel discovers it by probing the trigger SMC directly.
+		 */
+		int firmware = fdt_path_offset(fdt, "/firmware");
+		int sdei;
+
+		if (firmware < 0) {
+			firmware = fdt_add_subnode(fdt, 0, "firmware");
+			if (firmware < 0) {
+				ERROR("Failed to add /firmware Device Tree node\n");
+				return;
+			}
+		}
+
+		sdei = fdt_add_subnode(fdt, firmware, "sdei");
+		if (sdei < 0) {
+			ERROR("Failed to add /firmware/sdei Device Tree node\n");
+			return;
+		}
+
+		ret = fdt_setprop_string(fdt, sdei, "compatible", "arm,sdei-1.0");
+		if (ret < 0) {
+			ERROR("Failed to set /firmware/sdei/compatible: %d\n", ret);
+			return;
+		}
+		ret = fdt_setprop_string(fdt, sdei, "method", "smc");
+		if (ret < 0) {
+			ERROR("Failed to set /firmware/sdei/method: %d\n", ret);
+			return;
+		}
+		INFO("Added /firmware/sdei node to Device Tree\n");
+	}
+#endif /* SDEI_SUPPORT */
+
 #if ENABLE_RMM
 	if (fdt_add_reserved_memory(fdt, "rmm", REALM_DRAM_BASE,
 				    REALM_DRAM_SIZE)) {
